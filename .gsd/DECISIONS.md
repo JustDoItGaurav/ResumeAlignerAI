@@ -31,11 +31,24 @@
 - **Response**: Structured JSON output only. Gemini JSON mode preferred.
 - **Streaming**: Skip for V1 (single response processing).
 
-### Logic Details
-- **Input Handling**: Prefer most recent/relevant experience if character limits are hit.
-- **Data Schema**:
-  - `original_bullet`: Text from original resume.
-  - `suggested_bullet`: Optimized text.
-  - `alignment_reason`: Explanation of why.
-  - `matched_keywords`: Array of keywords from JD.
-  - `fidelity_flag`: Level of adherence to original text.
+---
+
+## Phase 3: Alignment Flow Decisions
+
+**Date:** 2026-04-06
+
+### Interaction Model
+- **Suggestion Cards**: Individual evaluation of each change for maximum trust.
+- **Editing**: **Inline** editing for suggestions (lower friction).
+- **Badges/Tagging**:
+  - Color-coded `fidelity_flag`: Green (High), Yellow (Med), Red (Low).
+  - Keyword tags on each card (reinforce logic).
+
+### Layout & State
+- **Live Preview Panel**: Split screen with Review (Left) and Live Tailored Preview (Right).
+- **Experience Grouping**: Cards will be grouped by experience/company if possible, or at least in collapsible sections.
+- **Persistence**: Save accepted/edited states to `localStorage`.
+
+### Principle
+- Maximize user trust and control.
+- Collaboration > Automation.
