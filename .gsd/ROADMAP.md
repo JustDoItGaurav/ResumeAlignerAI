@@ -1,10 +1,10 @@
 # ROADMAP.md
 
-> **Current Phase**: Not started
+> **Current Phase**: Phase 2 (Planning)
 > **Milestone**: v1.0
 
 ## Must-Haves (from SPEC)
-- [ ] Resume & JD input text areas.
+- [x] Resume & JD input text areas.
 - [ ] Keyword extraction from JD (LLM).
 - [ ] Suggested bullet-point re-contextualization (LLM).
 - [ ] User review/edit/accept UI.
@@ -13,7 +13,7 @@
 ## Phases
 
 ### Phase 1: Foundation (Next.js Setup & Input UI)
-**Status**: ⬜ Not Started
+**Status**: ✅ Complete
 **Objective**: Basic project setup with user-input text areas.
 **Requirements**: REQ-01, REQ-02
 
