@@ -1,13 +1,13 @@
 # ROADMAP.md
 
-> **Current Phase**: Phase 3 (Planning)
+> **Current Phase**: Phase 4 (Planning)
 > **Milestone**: v1.0
 
 ## Must-Haves (from SPEC)
 - [x] Resume & JD input text areas.
 - [x] Keyword extraction from JD (LLM).
 - [x] Suggested bullet-point re-contextualization (LLM).
-- [ ] User review/edit/accept UI.
+- [x] User review/edit/accept UI.
 - [ ] Markdown export.
 
 ## Phases
@@ -23,7 +23,7 @@
 **Requirements**: REQ-03, REQ-04, REQ-07
 
 ### Phase 3: Alignment Flow (Interactive Review UI)
-**Status**: ⬜ Not Started
+**Status**: ✅ Complete
 **Objective**: Interactive review component where users can accept/edit suggestions.
 **Requirements**: REQ-05, REQ-06
 
