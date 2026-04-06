@@ -1,12 +1,12 @@
 # ROADMAP.md
 
-> **Current Phase**: Phase 2 (Planning)
+> **Current Phase**: Phase 3 (Planning)
 > **Milestone**: v1.0
 
 ## Must-Haves (from SPEC)
 - [x] Resume & JD input text areas.
-- [ ] Keyword extraction from JD (LLM).
-- [ ] Suggested bullet-point re-contextualization (LLM).
+- [x] Keyword extraction from JD (LLM).
+- [x] Suggested bullet-point re-contextualization (LLM).
 - [ ] User review/edit/accept UI.
 - [ ] Markdown export.
 
@@ -18,7 +18,7 @@
 **Requirements**: REQ-01, REQ-02
 
 ### Phase 2: AI Brain (Analysis & Suggestion Logic)
-**Status**: ⬜ Not Started
+**Status**: ✅ Complete
 **Objective**: Build the back-end integration for JD analysis and resume re-contextualization.
 **Requirements**: REQ-03, REQ-04, REQ-07
 
