@@ -51,3 +51,10 @@ next-env.d.ts
 
 # Downloaded Resumes (just in case)
 tailored-resume.md
+
+# AI Agent & Internal Project Tracking
+/.gsd/
+/template-project/
+/.agent/
+AGENTS.md
+CLAUDE.md
