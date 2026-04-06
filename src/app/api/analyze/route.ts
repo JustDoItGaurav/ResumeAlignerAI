@@ -15,7 +15,7 @@ export async function POST(req: NextRequest) {
     }
 
     const model = genAI.getGenerativeModel({
-      model: "gemini-1.5-flash",
+      model: "gemini-2.5-flash",
       generationConfig: {
         responseMimeType: "application/json",
         responseSchema: {
@@ -37,7 +37,11 @@ export async function POST(req: NextRequest) {
                   suggested_bullet: { type: SchemaType.STRING },
                   alignment_reason: { type: SchemaType.STRING },
                   matched_keywords: { type: SchemaType.ARRAY, items: { type: SchemaType.STRING } },
-                  fidelity_flag: { type: SchemaType.STRING, enum: ["high", "medium", "low"] }
+                  fidelity_flag: { 
+                    type: SchemaType.STRING, 
+                    format: "enum",
+                    enum: ["high", "medium", "low"] 
+                  }
                 },
                 required: ["original_bullet", "suggested_bullet", "alignment_reason", "matched_keywords", "fidelity_flag"]
               }

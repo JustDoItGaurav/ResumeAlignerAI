@@ -5,7 +5,7 @@ interface ResumePreviewProps {
   acceptedSuggestions: Array<{
     original_bullet: string;
     suggested_bullet: string;
-    isAccepted: boolean;
+    isAccepted?: boolean;
   }>;
 }
 
