@@ -1,22 +1,49 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import SuggestionCard from "@/components/SuggestionCard";
+import ResumePreview from "@/components/ResumePreview";
+
+interface Suggestion {
+  original_bullet: string;
+  suggested_bullet: string;
+  alignment_reason: string;
+  matched_keywords: string[];
+  fidelity_flag: "high" | "medium" | "low";
+  isAccepted?: boolean;
+}
 
 export default function Home() {
   const [resume, setResume] = useState("");
   const [jd, setJd] = useState("");
   const [analyzing, setAnalyzing] = useState(false);
-  const [results, setResults] = useState<any>(null);
+  const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
+  const [keywords, setKeywords] = useState<string[]>([]);
 
   // Load from localStorage on mount
   useEffect(() => {
     const savedResume = localStorage.getItem("ra_resume_text");
     const savedJd = localStorage.getItem("ra_jd_text");
+    const savedSuggestions = localStorage.getItem("ra_suggestions_v1");
+    
     if (savedResume) setResume(savedResume);
     if (savedJd) setJd(savedJd);
+    if (savedSuggestions) {
+      try {
+        setSuggestions(JSON.parse(savedSuggestions));
+      } catch (e) {
+        console.error("Failed to restore suggestions", e);
+      }
+    }
   }, []);
 
-  // Sync to localStorage on change
+  // Sync to localStorage
+  useEffect(() => {
+    if (suggestions.length > 0) {
+      localStorage.setItem("ra_suggestions_v1", JSON.stringify(suggestions));
+    }
+  }, [suggestions]);
+
   const handleResumeChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     const value = e.target.value;
     setResume(value);
@@ -41,110 +68,148 @@ export default function Home() {
       if (!res.ok) throw new Error("Failed to analyze resume.");
 
       const data = await res.json();
-      console.log("Analysis Result:", data);
-      setResults(data);
-      // alert("Analysis complete! (Results logged to console)");
+      setSuggestions(data.rewrites || []);
+      setKeywords(data.analysis?.keywords || []);
     } catch (error: any) {
       console.error(error);
-      alert("Error during analysis: " + error.message + ". Make sure your API key is configured in .env.local.");
+      alert("Error: " + error.message);
     } finally {
       setAnalyzing(false);
     }
   };
 
+  const handleAcceptSuggestion = (index: number, updatedText: string) => {
+    setSuggestions((prev) => {
+      const next = [...prev];
+      next[index] = { ...next[index], suggested_bullet: updatedText, isAccepted: true };
+      return next;
+    });
+  };
+
+  const handleDismissSuggestion = (index: number) => {
+    setSuggestions((prev) => {
+      const next = [...prev];
+      next[index] = { ...next[index], isAccepted: false };
+      return next;
+    });
+  };
+
   return (
-    <div className="min-h-screen bg-gray-50 font-sans text-slate-900">
-      <header className="border-b bg-white py-4 shadow-sm sticky top-0 z-10">
+    <div className="min-h-screen bg-slate-50 font-sans text-slate-900 border-t-4 border-indigo-600">
+      <header className="border-b bg-white py-4 shadow-sm sticky top-0 z-50">
         <div className="container mx-auto px-4 flex items-center justify-between">
-          <h1 className="text-xl font-bold tracking-tight text-indigo-600">Resume Aligner</h1>
-          <p className="text-sm text-slate-500 font-medium italic">Expertly tailored, one bullet at a time.</p>
+          <div className="flex items-center gap-2">
+            <div className="bg-indigo-600 p-1.5 rounded-lg">
+              <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
+              </svg>
+            </div>
+            <h1 className="text-xl font-black tracking-tighter text-slate-800">RESUME ALIGNER <span className="text-indigo-400 font-medium tracking-normal text-xs ml-1">v.1.0</span></h1>
+          </div>
         </div>
       </header>
 
-      <main className="container mx-auto py-8 px-4 flex flex-col gap-8">
-        <div className="text-center shrink-0">
-          <h2 className="text-3xl font-extrabold text-slate-900">
-            Align your experience.
-          </h2>
-          <p className="mt-2 text-md text-slate-600">
-            Paste your resume and the job description below to start.
-          </p>
-        </div>
-
-        <div className="flex-1 flex flex-col md:flex-row gap-6 min-h-[400px]">
-          {/* Resume Section */}
-          <section className="flex-1 flex flex-col">
-            <h3 className="text-lg font-semibold mb-3 flex justify-between items-center text-slate-700">
-              Generic Resume
-              <span className="text-xs font-normal text-slate-400 font-mono">{resume.length} chars</span>
-            </h3>
-            <textarea
-              className="flex-1 p-4 border border-slate-200 rounded-xl shadow-inner focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none resize-none font-mono text-sm leading-relaxed bg-white"
-              placeholder="Paste your original resume text here..."
-              value={resume}
-              onChange={handleResumeChange}
-            />
-          </section>
-
-          {/* JD Section */}
-          <section className="flex-1 flex flex-col">
-            <h3 className="text-lg font-semibold mb-3 flex justify-between items-center text-slate-700">
-              Job Description
-              <span className="text-xs font-normal text-slate-400 font-mono">{jd.length} chars</span>
-            </h3>
-            <textarea
-              className="flex-1 p-4 border border-slate-200 rounded-xl shadow-inner focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none resize-none font-mono text-sm leading-relaxed bg-white"
-              placeholder="Paste the target job description here..."
-              value={jd}
-              onChange={handleJdChange}
-            />
-          </section>
-        </div>
-
-        <div className="flex justify-center shrink-0 pt-4">
-          <button
-            className={`px-12 py-4 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow-xl transform active:scale-95 transition-all flex items-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed`}
-            disabled={!resume || !jd || analyzing}
-            onClick={handleAnalyze}
-          >
-            {analyzing ? (
-              <>
-                <svg className="animate-spin h-5 w-5 text-white" fill="none" viewBox="0 0 24 24">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                </svg>
-                Analyzing Experience...
-              </>
-            ) : (
-              "Tailor My Resume"
-            )}
-          </button>
-        </div>
-
-        {/* Placeholder for Results - To be expanded in Phase 3 */}
-        {results && (
-          <div className="mt-8 p-6 bg-slate-100 border border-slate-200 rounded-2xl animate-in fade-in slide-in-from-bottom-4 duration-500">
-            <div className="flex justify-between items-center mb-4">
-              <h3 className="text-xl font-bold text-slate-800">Alignment Insights</h3>
-              <span className="px-3 py-1 bg-indigo-100 text-indigo-700 rounded-full text-xs font-bold uppercase tracking-wider">
-                {results.rewrites?.length || 0} Suggestions
-              </span>
+      <main className="container mx-auto py-8 lg:py-12 px-4 max-w-[1400px]">
+        {suggestions.length === 0 ? (
+          /* Input Phase Layout */
+          <div className="max-w-6xl mx-auto flex flex-col gap-8 animate-in fade-in duration-700">
+            <div className="text-center">
+              <h2 className="text-4xl font-extrabold text-slate-800 tracking-tight leading-none mb-3">Optimize for Impact.</h2>
+              <p className="text-lg text-slate-500 font-medium">Align your career story with any job description instantly.</p>
             </div>
             
-            {/* Display first 3 top keywords as a teaser */}
-            {results.analysis?.keywords && (
-              <div className="flex gap-2 mb-6 flex-wrap">
-                {results.analysis.keywords.slice(0, 5).map((kw: string, i: number) => (
-                  <span key={kw} className="px-3 py-1 bg-white border border-slate-200 rounded-lg text-sm text-slate-600 font-medium font-mono">
-                    #{kw}
-                  </span>
+            <div className="flex flex-col md:flex-row gap-8 min-h-[500px]">
+              <div className="flex-1 flex flex-col group">
+                <label className="text-xs font-bold text-slate-400 uppercase mb-2 tracking-widest px-1">Original Resume</label>
+                <textarea
+                  className="flex-1 p-6 border-2 border-slate-200 rounded-3xl shadow-lg shadow-slate-100 focus:ring-4 focus:ring-indigo-100 focus:border-indigo-500 outline-none resize-none font-mono text-sm leading-8 bg-white transition-all group-hover:border-slate-300"
+                  placeholder="Paste your original resume bullets or full text here..."
+                  value={resume}
+                  onChange={handleResumeChange}
+                />
+              </div>
+
+              <div className="flex-1 flex flex-col group">
+                <label className="text-xs font-bold text-slate-400 uppercase mb-2 tracking-widest px-1">Job Description</label>
+                <textarea
+                  className="flex-1 p-6 border-2 border-slate-200 rounded-3xl shadow-lg shadow-slate-100 focus:ring-4 focus:ring-indigo-100 focus:border-indigo-500 outline-none resize-none font-mono text-sm leading-8 bg-white transition-all group-hover:border-slate-300"
+                  placeholder="Paste the Job Description to target..."
+                  value={jd}
+                  onChange={handleJdChange}
+                />
+              </div>
+            </div>
+
+            <div className="flex justify-center pt-4">
+               <button
+                className={`px-16 py-5 bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xl rounded-full shadow-2xl shadow-indigo-100 transform active:scale-95 transition-all flex items-center gap-4 disabled:opacity-50`}
+                disabled={!resume || !jd || analyzing}
+                onClick={handleAnalyze}
+              >
+                {analyzing ? (
+                  <>
+                    <svg className="animate-spin h-6 w-6 text-white" fill="none" viewBox="0 0 24 24">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    CRUNCHING EXPERIENCE...
+                  </>
+                ) : (
+                  "TAILOR RESUME"
+                )}
+              </button>
+            </div>
+          </div>
+        ) : (
+          /* Alignment Review Phase Layout */
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start animate-in zoom-in-95 duration-500">
+            {/* Review Flow (Left) */}
+            <div className="space-y-8 pb-32">
+              <div className="flex justify-between items-center bg-white p-6 border-b border-indigo-100 rounded-2xl shadow-sm">
+                <div>
+                  <h2 className="text-2xl font-black text-slate-800 tracking-tighter">Alignment Flow</h2>
+                  <p className="text-sm font-medium text-slate-400">Review and select AI-driven improvements.</p>
+                </div>
+                 <button
+                  onClick={() => { if(confirm("Start over? Your inputs will be preserved but suggestions cleared.")) setSuggestions([]) }}
+                  className="px-4 py-2 text-xs font-bold text-rose-500 bg-rose-50 rounded-lg hover:bg-rose-100 transition-colors uppercase border border-rose-100"
+                >
+                  Reset Flow
+                </button>
+              </div>
+
+              {keywords.length > 0 && (
+                <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                   <h3 className="text-[10px] uppercase font-bold text-slate-400 tracking-[.2em] mb-4">Target Keywords</h3>
+                   <div className="flex gap-2 flex-wrap">
+                      {keywords.slice(0, 10).map((kw) => (
+                        <span key={kw} className="px-3 py-1 bg-indigo-50 text-indigo-600 rounded-lg text-xs font-bold font-mono">
+                          {kw}
+                        </span>
+                      ))}
+                   </div>
+                </div>
+              )}
+
+              <div className="space-y-6">
+                {suggestions.map((item, i) => (
+                  <SuggestionCard
+                    key={i}
+                    suggestion={item}
+                    onAccept={(updated) => handleAcceptSuggestion(i, updated)}
+                    onDismiss={() => handleDismissSuggestion(i)}
+                  />
                 ))}
               </div>
-            )}
-            
-            <p className="text-sm text-slate-500 italic">
-              AI brain integration successful. Move to Phase 3 to interactively review and finalize these suggestions.
-            </p>
+            </div>
+
+            {/* Live Preview (Right) */}
+            <div className="sticky top-24">
+               <ResumePreview 
+                resumeText={resume} 
+                acceptedSuggestions={suggestions} 
+              />
+            </div>
           </div>
         )}
       </main>
