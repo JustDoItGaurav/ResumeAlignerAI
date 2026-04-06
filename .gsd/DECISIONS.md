@@ -44,11 +44,20 @@
   - Color-coded `fidelity_flag`: Green (High), Yellow (Med), Red (Low).
   - Keyword tags on each card (reinforce logic).
 
-### Layout & State
-- **Live Preview Panel**: Split screen with Review (Left) and Live Tailored Preview (Right).
-- **Experience Grouping**: Cards will be grouped by experience/company if possible, or at least in collapsible sections.
-- **Persistence**: Save accepted/edited states to `localStorage`.
+---
 
-### Principle
-- Maximize user trust and control.
-- Collaboration > Automation.
+## Phase 4: Finalization Decisions
+
+**Date:** 2026-04-06
+
+### Export & Review
+- **Finalize View**: Focused "Export Preview" screen (hides suggestion cards).
+- **Export Channels**:
+  - Download as `.md` file.
+  - Copy to Clipboard.
+- **Markdown Hygiene**: Normalize bullet markers (`-`) and clean structure.
+- **Navigation**: "Back to Edit" / "Back to Inputs" toggle (persists search history).
+
+### Formatting
+- Standard single-column Markdown (portability first).
+- Clean, intentional headers (`# Tailored Resume`).
